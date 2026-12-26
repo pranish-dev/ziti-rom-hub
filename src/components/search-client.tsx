@@ -59,7 +59,7 @@ export function SearchClient() {
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder={'Search ROMs, releases and guides...   (press "/")'}
+          placeholder={'Search ROMs, releases, recoveries, kernels and guides...   (press "/")'}
           autoFocus
           className="h-12 w-full border border-line bg-surface px-4 text-[15px] text-fg placeholder:text-faint focus:border-muted/60 focus:outline-none focus-visible:outline-none"
         />
@@ -79,7 +79,7 @@ export function SearchClient() {
 
       {index && !hasQuery && (
         <p className="mt-8 text-[14px] text-muted">
-          Search ROMs, releases and guides
+          Search ROMs, releases, recoveries, kernels and guides
         </p>
       )}
 

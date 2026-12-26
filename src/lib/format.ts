@@ -1,5 +1,6 @@
 import type {
   Kernel,
+  Recovery,
   Release,
   ReleaseListItem,
   Rom,
@@ -59,6 +60,17 @@ export function kernelReleaseHref(
   versionDir: string
 ): string {
   return `/kernels/${kernelSlug}/${versionDir}`;
+}
+
+export function recoveryHref(recovery: Pick<Recovery, "slug">): string {
+  return `/recoveries/${recovery.slug}`;
+}
+
+export function recoveryReleaseHref(
+  recoverySlug: string,
+  versionDir: string
+): string {
+  return `/recoveries/${recoverySlug}/${versionDir}`;
 }
 
 /** Flatten a release + ROM into the serializable list-item shape. */

@@ -7,7 +7,14 @@
  */
 
 export interface SearchEntry {
-  kind: "ROM" | "Release" | "Kernel" | "Kernel Release" | "Guide";
+  kind:
+    | "ROM"
+    | "Release"
+    | "Kernel"
+    | "Kernel Release"
+    | "Recovery"
+    | "Recovery Release"
+    | "Guide";
   title: string;
   subtitle: string;
   url: string;
@@ -25,13 +32,15 @@ export async function loadSearchIndex(): Promise<SearchEntry[]> {
   return (await response.json()) as SearchEntry[];
 }
 
-/** Release results first, then kernels, then ROMs, then guides. */
+/** Release results first, then kernels/recoveries, then ROMs, then guides. */
 const KIND_ORDER: Record<SearchEntry["kind"], number> = {
   Release: 0,
   "Kernel Release": 1,
-  ROM: 2,
-  Kernel: 3,
-  Guide: 4,
+  "Recovery Release": 2,
+  ROM: 3,
+  Kernel: 4,
+  Recovery: 5,
+  Guide: 6,
 };
 
 /** Status keywords must match as whole words ("unofficial" contains "official"). */

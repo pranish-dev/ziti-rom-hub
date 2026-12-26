@@ -38,11 +38,11 @@ export default function AboutPage() {
         <h2>What this is</h2>
         <p>
           Ziti ROM Hub is a community hub for custom and ported ROM releases,
-          flashing guides and device information for the OnePlus Nord CE 3 5G,
-          codename <strong>ziti</strong>. It exists so users do not have to dig
-          through Telegram threads and forum posts to find the latest build —
-          and so nobody flashes a release without seeing its requirements
-          first.
+          custom recoveries, kernels, flashing guides and device information
+          for the OnePlus Nord CE 3 5G, codename <strong>ziti</strong>. It
+          exists so users do not have to dig through Telegram threads and forum
+          posts to find the latest build — and so nobody flashes a release
+          without seeing its requirements first.
         </p>
 
         <h2>Specification</h2>

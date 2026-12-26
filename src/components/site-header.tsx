@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { href: "/ziti/roms", label: "ROMs" },
   { href: "/ziti/ported-roms", label: "Ported ROMs" },
   { href: "/kernels", label: "Kernels" },
+  { href: "/recoveries", label: "Recoveries" },
   { href: "/releases", label: "Releases" },
   { href: "/guides", label: "Guides" },
   { href: "/warnings", label: "Warnings", accent: true },

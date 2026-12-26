@@ -4,12 +4,16 @@ import {
   getAllPortedRoms,
   getAllKernelReleases,
   getAllKernels,
+  getAllRecoveries,
+  getAllRecoveryReleases,
   getAllRoms,
   getAllReleases,
 } from "@/lib/content";
 import {
   kernelHref,
   kernelReleaseHref,
+  recoveryHref,
+  recoveryReleaseHref,
   releaseHref,
   romHref,
 } from "@/lib/format";
@@ -24,6 +28,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/ziti/roms",
     "/ziti/ported-roms",
+    "/kernels",
+    "/recoveries",
     "/releases",
     "/guides",
     "/warnings",
@@ -81,6 +87,29 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })
   );
 
+  const recoveries: MetadataRoute.Sitemap = getAllRecoveries().map(
+    (recovery) => ({
+      url: `${site.url}${recoveryHref(recovery)}`,
+      lastModified: recovery.latest
+        ? new Date(`${recovery.latest.releaseDate}T00:00:00Z`)
+        : now,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    })
+  );
+
+  const recoveryReleases: MetadataRoute.Sitemap = getAllRecoveryReleases().map(
+    (release) => ({
+      url: `${site.url}${recoveryReleaseHref(
+        release.recoverySlug,
+        release.versionDir
+      )}`,
+      lastModified: new Date(`${release.releaseDate}T00:00:00Z`),
+      changeFrequency: "monthly",
+      priority: 0.6,
+    })
+  );
+
   const guides: MetadataRoute.Sitemap = getAllGuides().map((guide) => ({
     url: `${site.url}/guides/${guide.slug}`,
     lastModified: now,
@@ -95,6 +124,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...releases,
     ...kernels,
     ...kernelReleases,
+    ...recoveries,
+    ...recoveryReleases,
     ...guides,
   ];
 }

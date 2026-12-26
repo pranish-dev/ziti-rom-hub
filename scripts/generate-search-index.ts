@@ -17,6 +17,8 @@ import {
   getAllKernelReleases,
   getAllKernels,
   getAllPortedRoms,
+  getAllRecoveries,
+  getAllRecoveryReleases,
   getAllRoms,
   getAllReleases,
 } from "../src/lib/content";
@@ -24,6 +26,8 @@ import {
   formatReleaseDate,
   kernelHref,
   kernelReleaseHref,
+  recoveryHref,
+  recoveryReleaseHref,
   releaseHref,
   romHref,
 } from "../src/lib/format";
@@ -132,6 +136,42 @@ async function main() {
         release.susfs,
         ...release.supportedROMs,
         ...release.supportedOOS,
+        release.releaseDate,
+        release.bodyExcerpt,
+      ]),
+    });
+  }
+
+  for (const recovery of getAllRecoveries()) {
+    entries.push({
+      kind: "Recovery",
+      title: recovery.name,
+      subtitle: `${recovery.android ?? "Android"} · Custom recovery · ${recovery.maintainer}`,
+      url: recoveryHref(recovery),
+      terms: toTerms([
+        recovery.name,
+        recovery.slug,
+        recovery.maintainer,
+        recovery.android,
+        recovery.description,
+        ...recovery.features,
+      ]),
+    });
+  }
+
+  for (const release of getAllRecoveryReleases()) {
+    entries.push({
+      kind: "Recovery Release",
+      title: `${release.recovery.name} ${release.version}`,
+      subtitle: `${release.android} · ${formatReleaseDate(release.releaseDate)}`,
+      url: recoveryReleaseHref(release.recoverySlug, release.versionDir),
+      terms: toTerms([
+        release.recovery.name,
+        release.recovery.slug,
+        release.version,
+        release.android,
+        release.requirements.firmware,
+        ...release.features,
         release.releaseDate,
         release.bodyExcerpt,
       ]),

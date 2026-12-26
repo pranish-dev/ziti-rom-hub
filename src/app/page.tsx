@@ -4,8 +4,23 @@ import { ArchiveRow } from "@/components/release-row";
 import { ReleaseTimeline } from "@/components/release-timeline";
 import { LATEST_RELEASES_LIMIT, type TimelineItem } from "@/lib/timeline";
 import { SectionHead } from "@/components/section-head";
-import { getAllGuides, getAllPortedRoms, getAllRoms, getAllReleases, getAllKernelReleases, getHubStats } from "@/lib/content";
-import { formatReleaseDate, kernelReleaseHref, releaseHref } from "@/lib/format";
+import {
+  getAllGuides,
+  getAllKernelReleases,
+  getAllPortedRoms,
+  getAllRecoveries,
+  getAllRecoveryReleases,
+  getAllReleases,
+  getAllRoms,
+  getHubStats,
+} from "@/lib/content";
+import {
+  formatReleaseDate,
+  kernelReleaseHref,
+  recoveryHref,
+  recoveryReleaseHref,
+  releaseHref,
+} from "@/lib/format";
 import { site } from "@/lib/site";
 import { buildOpenGraph, buildTwitter } from "@/lib/seo";
 
@@ -29,6 +44,11 @@ export default function HomePage() {
     return b.latest.releaseDate.localeCompare(a.latest.releaseDate);
   });
   const portedRoms = [...getAllPortedRoms()].sort((a, b) => {
+    if (!a.latest) return 1;
+    if (!b.latest) return -1;
+    return b.latest.releaseDate.localeCompare(a.latest.releaseDate);
+  });
+  const recoveries = [...getAllRecoveries()].sort((a, b) => {
     if (!a.latest) return 1;
     if (!b.latest) return -1;
     return b.latest.releaseDate.localeCompare(a.latest.releaseDate);
@@ -80,6 +100,20 @@ export default function HomePage() {
         .join(" • "),
       isLatest: false,
     })),
+    ...getAllRecoveryReleases().map((release) => ({
+      name: release.recovery.name,
+      version: release.version,
+      href: recoveryReleaseHref(
+        release.recoverySlug,
+        release.versionDir
+      ),
+      dateISO: release.releaseDate,
+      dateLabel: formatReleaseDate(release.releaseDate),
+      meta: ["Custom recovery", release.android]
+        .filter(Boolean)
+        .join(" • "),
+      isLatest: false,
+    })),
   ]
     .sort((a, b) => b.dateISO.localeCompare(a.dateISO))
     .slice(0, LATEST_RELEASES_LIMIT)
@@ -97,14 +131,15 @@ export default function HomePage() {
             Ziti ROM Hub
           </h1>
           <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted">
-            Custom ROM releases, flashing guides and device information for the
-            OnePlus Nord CE 3 5G. Read the warnings before flashing anything.
+            Custom ROM releases, custom recoveries, kernels, flashing guides
+            and device information for the OnePlus Nord CE 3 5G. Read the
+            warnings before flashing anything.
           </p>
 
           {/* Archive statistics — each links into the archive */}
           <nav
             aria-label="Archive statistics"
-            className="mt-8 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4"
+            className="mt-8 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-5"
           >
             {[
               { label: "ROMs", value: stats.romCount, href: "/ziti/roms" },
@@ -115,6 +150,11 @@ export default function HomePage() {
               },
               { label: "Releases", value: stats.releaseCount, href: "/releases" },
               { label: "Kernels", value: stats.kernelCount, href: "/kernels" },
+              {
+                label: "Recoveries",
+                value: stats.recoveryCount,
+                href: "/recoveries",
+              },
               {
                 label: "Official ROMs",
                 value: roms.filter((rom) => rom.support === "official").length,
@@ -129,6 +169,11 @@ export default function HomePage() {
                 label: "Ported Releases",
                 value: stats.portedReleaseCount,
                 href: "/releases",
+              },
+              {
+                label: "Recovery Releases",
+                value: stats.recoveryReleaseCount,
+                href: "/recoveries",
               },
               { label: "Codename", value: site.codename },
             ].map((stat) =>
@@ -259,6 +304,41 @@ export default function HomePage() {
                   className="text-accent underline decoration-accent/30 underline-offset-4 hover:decoration-accent"
                 >
                   Visit the ported section →
+                </Link>
+              </p>
+            )}
+          </section>
+
+          <section aria-labelledby="custom-recoveries">
+            <SectionHead
+              label="Custom Recoveries"
+              href="/recoveries"
+              linkLabel="All recoveries"
+            />
+            {recoveries.length > 0 ? (
+              <div>
+                {recoveries.map((recovery) => (
+                  <ArchiveRow
+                    key={recovery.slug}
+                    name={recovery.name}
+                    href={recoveryHref(recovery)}
+                    description={recovery.description}
+                    androidBase={
+                      recovery.latest?.android ?? recovery.android ?? "—"
+                    }
+                    latestVersion={recovery.latest?.version}
+                    releaseCount={recovery.releaseCount}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="border-b border-line py-6 text-[13.5px] text-muted">
+                No custom recoveries published yet.{" "}
+                <Link
+                  href="/recoveries"
+                  className="text-accent underline decoration-accent/30 underline-offset-4 hover:decoration-accent"
+                >
+                  Visit the recoveries section →
                 </Link>
               </p>
             )}

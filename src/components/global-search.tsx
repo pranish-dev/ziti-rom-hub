@@ -207,7 +207,7 @@ export function GlobalSearch() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={onInputKeyDown}
-                placeholder="Search ROMs, releases and guides..."
+                placeholder="Search ROMs, releases, recoveries, kernels and guides..."
                 autoComplete="off"
                 spellCheck={false}
               />
@@ -245,7 +245,7 @@ export function GlobalSearch() {
 
               {index && !hasQuery && (
                 <p className="px-4 py-10 text-center text-[14px] text-muted">
-                  Search ROMs, releases and guides
+                  Search ROMs, releases, recoveries, kernels and guides
                 </p>
               )}
 

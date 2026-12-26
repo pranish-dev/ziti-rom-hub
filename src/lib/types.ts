@@ -165,6 +165,67 @@ export interface KernelReleaseWithKernel extends KernelRelease {
   kernel: KernelWithReleases;
 }
 
+/* ------------------------------------------------------------------ */
+/* Custom recoveries — dedicated archive section                       */
+/* ------------------------------------------------------------------ */
+
+export interface Recovery {
+  /** Display name, e.g. "TWRP". */
+  name: string;
+  /** URL segment, matches the content directory name. */
+  slug: string;
+  maintainer: string;
+  maintainerTelegram?: string;
+  /** Upstream recovery source repository. */
+  source?: string;
+  /** Android base the recovery targets, e.g. "Android 15". */
+  android?: string;
+  features: string[];
+  description: string;
+  /** Public URL of the recovery banner, when present. */
+  banner?: string;
+  bannerWidth?: number;
+  bannerHeight?: number;
+}
+
+export interface RecoveryRelease {
+  /** Recovery slug this release belongs to (matches directory). */
+  recoverySlug: string;
+  /** Directory name of the release, used in URLs. */
+  versionDir: string;
+  /** Human version string from frontmatter. */
+  version: string;
+  /** ISO date, YYYY-MM-DD. */
+  releaseDate: string;
+  android: string;
+  downloads: Downloads;
+  requirements: Requirements;
+  warnings: string[];
+  source?: string;
+  changelog?: string;
+  features: string[];
+  credits: string[];
+  /** Rendered HTML of the release.md markdown body (notes/instructions). */
+  bodyHtml: string;
+  bodyExcerpt: string;
+  banner?: string;
+  bannerWidth?: number;
+  bannerHeight?: number;
+  screenshots: string[];
+}
+
+/** A recovery joined with its sorted releases. */
+export interface RecoveryWithReleases extends Recovery {
+  releases: RecoveryRelease[];
+  latest?: RecoveryRelease;
+  releaseCount: number;
+}
+
+/** A recovery release joined with its parent recovery. */
+export interface RecoveryReleaseWithRecovery extends RecoveryRelease {
+  recovery: RecoveryWithReleases;
+}
+
 /** A release joined with its parent ROM (including sibling releases). */
 export interface ReleaseWithRom extends Release {
   rom: RomWithReleases;

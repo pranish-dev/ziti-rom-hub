@@ -13,6 +13,8 @@ import {
   getAllKernelReleases,
   getAllKernels,
   getAllPortedRoms,
+  getAllRecoveries,
+  getAllRecoveryReleases,
   getAllRoms,
   getHubStats,
 } from "../src/lib/content";
@@ -22,6 +24,8 @@ function main() {
   const portedRoms = getAllPortedRoms();
   const kernels = getAllKernels();
   const kernelReleases = getAllKernelReleases();
+  const recoveries = getAllRecoveries();
+  const recoveryReleases = getAllRecoveryReleases();
   const guides = getAllGuides();
   const stats = getHubStats();
   const releases = roms.reduce((sum, rom) => sum + rom.releaseCount, 0);
@@ -43,6 +47,14 @@ function main() {
   console.log(
     `  ${kernelReleases.length} kernel release${
       kernelReleases.length === 1 ? "" : "s"
+    }`
+  );
+  console.log(
+    `  ${recoveries.length} custom recover${recoveries.length === 1 ? "y" : "ies"}`
+  );
+  console.log(
+    `  ${recoveryReleases.length} recovery release${
+      recoveryReleases.length === 1 ? "" : "s"
     }`
   );
   console.log(`  ${guides.length} guide${guides.length === 1 ? "" : "s"}`);
@@ -72,6 +84,17 @@ function main() {
     console.log(
       `  • ${kernel.slug}: ${kernel.releaseCount} release${
         kernel.releaseCount === 1 ? "" : "s"
+      }, ${latest}`
+    );
+  }
+
+  for (const recovery of recoveries) {
+    const latest = recovery.latest
+      ? `latest ${recovery.latest.version} (${recovery.latest.releaseDate})`
+      : "no releases";
+    console.log(
+      `  • recovery/${recovery.slug}: ${recovery.releaseCount} release${
+        recovery.releaseCount === 1 ? "" : "s"
       }, ${latest}`
     );
   }

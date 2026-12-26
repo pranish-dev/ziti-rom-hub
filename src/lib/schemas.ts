@@ -227,6 +227,59 @@ export const kernelReleaseSchema = z
   })
   .strict();
 
+/**
+ * Custom recovery metadata (content/recoveries/<slug>/recovery.md).
+ *
+ * Mirrors the kernel model: a top-level recovery (e.g. TWRP, OrangeFox) with
+ * its own metadata and release directories under `releases/<version>/`.
+ */
+export const recoverySchema = z
+  .object({
+    name: field(
+      z.string({ required_error: "is required" }).min(1, "cannot be empty")
+    ),
+    slug: field(
+      z
+        .string({ required_error: "is required" })
+        .min(1)
+        .regex(SLUG_RE, "slug must be kebab-case (lowercase letters, digits, hyphens)")
+    ),
+    maintainer: field(
+      z.string({ required_error: "is required" }).min(1, "cannot be empty")
+    ),
+    maintainer_telegram: field(urlField.optional()),
+    source: field(urlField.optional()),
+    android: field(z.string().min(1).optional()),
+    features: field(z.array(field(z.string().min(1))).default([])),
+    description: field(
+      z.string({ required_error: "is required" }).min(1, "cannot be empty")
+    ),
+  })
+  .strict();
+
+/**
+ * Recovery release metadata (content/recoveries/<slug>/releases/<version>/release.md).
+ * The markdown body carries changelog / flashing notes.
+ */
+export const recoveryReleaseSchema = z
+  .object({
+    version: field(
+      z.string({ required_error: "is required" }).min(1, "cannot be empty")
+    ),
+    release_date: isoDate,
+    android: field(
+      z.string({ required_error: "is required" }).min(1, "cannot be empty")
+    ),
+    downloads: field(downloadsSchema.default({})),
+    requirements: field(requirementsSchema.default({})),
+    warnings: field(z.array(field(z.string().min(1))).default([])),
+    source: field(urlField.optional()),
+    changelog: field(urlField.optional()),
+    features: field(z.array(field(z.string().min(1))).default([])),
+    credits: field(z.array(field(z.string().min(1))).default([])),
+  })
+  .strict();
+
 /** Format a Zod failure as a human-readable, file-anchored error block. */
 export function formatContentError(
   kind: string,
