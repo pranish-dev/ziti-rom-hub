@@ -3,7 +3,7 @@ version: "v3.1"
 release_date: "2026-12-26"
 android: "Android 16 & 17"
 linux: "6.12"
-kernel_su: "KernelSU Next v3.3.1"
+kernel_su: "KernelSU Next v3.3.2"
 susfs: "SusFS v2.4.0"
 supported_roms:
   - "ROMs with kernel 6.12 only"
@@ -16,23 +16,23 @@ ksu: true
 
 ## Changelog
 
-- Updated for LunarisAOSP 3.15 compatibility
-- KernelSU Next v3.3.1
+- Synced latest fixes
+- KernelSU v3.3.2
 - SusFS v2.4.0
-- NoMount v2.3.1
+- NoMount v2.4.0
 
 > **Note:** Compatible ONLY with 6.12 kernel ROMs.
 
 ## KernelSU
 
-- [KernelSU download](https://t.me/OnePlusNordCE35G/122176)
+- [KernelSU download](https://t.me/OnePlusNordCE35G/131239)
 
 ## Installation notes
 
 1. Reboot into recovery.
 
    ```bash
-   fastboot reboot recovery
+   adb reboot recovery
    ```
 
 2. Sideload the AmpereKernel zip.
