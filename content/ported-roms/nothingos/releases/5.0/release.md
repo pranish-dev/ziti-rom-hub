@@ -8,11 +8,13 @@ maintainer_telegram: "https://t.me/Desplicableguy"
 downloads:
   primary: "https://gofile.io/d/L28wnT5x"
 requirements:
-  firmware: "Unlocked bootloader, OnePlus Nord CE 3 5G (CPH2569). ARB-safe — no bootloader or modem firmware is flashed."
+  firmware: "Unlocked bootloader, OnePlus Nord CE 3 5G (CPH2569). Clean flash required. ARB-safe — no bootloader or modem firmware is flashed."
 warnings:
-  - "Clean flash erases all data — back up your data before flashing."
+  - "Clean flash is required — it erases all data, back up your data before flashing."
   - "Requires an unlocked bootloader on the OnePlus Nord CE 3 5G (CPH2569)."
   - "Do NOT relock the bootloader while this ROM is installed — it will not boot."
+clean_flash: true
+backup_required: true
 features:
   - "NothingOS 5.0 (Metroid C5.0, Dec 2026) port based on Android 17"
   - "Ported from Nothing Phone (3), base VoltageOS 6.4 (Linux 5.4.302-qgki)"
@@ -56,7 +58,7 @@ credits:
 
 1. Download the build from Gofile and extract it.
 2. Run the Smart Installer for your platform (Windows, Linux or macOS).
-3. Follow the on-screen steps. A clean flash erases all data — back up first.
+3. Follow the on-screen steps. **Clean flash is required** — it erases all data, back up first.
 4. For root, KernelSU-Next is supported via the included `boot_stock.img`.
 
 ## Credits

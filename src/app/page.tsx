@@ -83,7 +83,7 @@ export default function HomePage() {
       ]
         .filter(Boolean)
         .join(" • "),
-      isLatest: false,
+      isLatest: release.versionDir === release.rom.latest?.versionDir,
     })),
     ...getAllKernelReleases().map((release) => ({
       name: release.kernel.name,
@@ -98,7 +98,7 @@ export default function HomePage() {
       ]
         .filter(Boolean)
         .join(" • "),
-      isLatest: false,
+      isLatest: release.versionDir === release.kernel.latest?.versionDir,
     })),
     ...getAllRecoveryReleases().map((release) => ({
       name: release.recovery.name,
@@ -112,12 +112,11 @@ export default function HomePage() {
       meta: ["Custom recovery", release.android]
         .filter(Boolean)
         .join(" • "),
-      isLatest: false,
+      isLatest: release.versionDir === release.recovery.latest?.versionDir,
     })),
   ]
     .sort((a, b) => b.dateISO.localeCompare(a.dateISO))
-    .slice(0, LATEST_RELEASES_LIMIT)
-    .map((item, index) => ({ ...item, isLatest: index === 0 }));
+    .slice(0, LATEST_RELEASES_LIMIT);
 
   return (
     <>
