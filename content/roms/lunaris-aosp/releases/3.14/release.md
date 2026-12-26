@@ -67,4 +67,4 @@ credits:
 4. Flash the ROM zip. Flash GApps only if you downloaded the Vanilla build.
 5. Reboot, and let the first boot settle for a few minutes.
 
-> KernelSU is not included by default — flash [Ampere Kernel](https://ziti.pranish.info.np/kernels/ampere) for KernelSU support.
+> KernelSU is not included by default — flash [Ampere Kernel](https://ziti.pranish.info.np/kernels/ampere) and get [KernelSU](https://t.me/OnePlusNordCE35G/122176) for KernelSU support.
