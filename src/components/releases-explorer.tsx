@@ -48,6 +48,7 @@ export function ReleasesExplorer({ releases }: ReleasesExplorerProps) {
   const [rom, setRom] = useState("all");
   const [android, setAndroid] = useState("all");
   const [buildType, setBuildType] = useState("all");
+  const [category, setCategory] = useState("all");
 
   const romOptions = useMemo(
     () => ["all", ...Array.from(new Set(releases.map((r) => r.romName))).sort()],
@@ -71,6 +72,8 @@ export function ReleasesExplorer({ releases }: ReleasesExplorerProps) {
   const filtered = useMemo(() => {
     const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return releases.filter((release) => {
+      if (category === "standard" && release.isPorted) return false;
+      if (category === "ported" && !release.isPorted) return false;
       if (rom !== "all" && release.romName !== rom) return false;
       if (android !== "all" && release.android !== android) return false;
       if (buildType !== "all" && !release.buildTypes.includes(buildType))
@@ -83,6 +86,7 @@ export function ReleasesExplorer({ releases }: ReleasesExplorerProps) {
           release.qpr ?? "",
           release.maintainer,
           release.dateLabel,
+          release.isPorted ? "ported" : "standard",
           ...release.buildTypes,
         ]
           .join(" ")
@@ -91,12 +95,12 @@ export function ReleasesExplorer({ releases }: ReleasesExplorerProps) {
       }
       return true;
     });
-  }, [releases, query, rom, android, buildType]);
+  }, [releases, query, rom, android, buildType, category]);
 
   return (
     <div>
       <div className="panel p-3 sm:p-4">
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]">
           <label className="flex items-center gap-2">
             <span className="sr-only">Search releases</span>
             <svg
@@ -117,6 +121,12 @@ export function ReleasesExplorer({ releases }: ReleasesExplorerProps) {
               className="h-10 w-full border border-line bg-raised px-3 text-[13px] text-fg placeholder:text-faint focus:border-muted/60 focus:outline-none focus-visible:outline-none"
             />
           </label>
+          <Select
+            label="Type"
+            value={category}
+            options={["all", "standard", "ported"]}
+            onChange={setCategory}
+          />
           <Select
             label="ROM"
             value={rom}

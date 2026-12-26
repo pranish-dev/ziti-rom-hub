@@ -1,4 +1,11 @@
-import type { Kernel, Release, ReleaseListItem, Rom, RomWithReleases } from "./types";
+import type {
+  Kernel,
+  Release,
+  ReleaseListItem,
+  Rom,
+  RomSection,
+  RomWithReleases,
+} from "./types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NEW_WINDOW_MS = 7 * DAY_MS;
@@ -26,15 +33,21 @@ export function isNewRelease(iso: string, now: number = Date.now()): boolean {
   return now - t <= NEW_WINDOW_MS && now - t >= -DAY_MS;
 }
 
-export function romHref(rom: Pick<Rom, "slug">): string {
-  return `/ziti/roms/${rom.slug}`;
+/** Base path of a ROM archive section. */
+export function romSectionHref(section: RomSection): string {
+  return `/ziti/${section}`;
+}
+
+export function romHref(rom: Pick<Rom, "slug"> & { section?: RomSection }): string {
+  return `/ziti/${rom.section ?? "roms"}/${rom.slug}`;
 }
 
 export function releaseHref(
   romSlug: string,
-  versionDir: string
+  versionDir: string,
+  section: RomSection = "roms"
 ): string {
-  return `/ziti/roms/${romSlug}/${versionDir}`;
+  return `/ziti/${section}/${romSlug}/${versionDir}`;
 }
 
 export function kernelHref(kernel: Pick<Kernel, "slug">): string {
@@ -57,14 +70,16 @@ export function toReleaseListItem(
   return {
     romName: rom.name,
     romSlug: rom.slug,
+    section: release.section,
+    isPorted: release.section === "ported-roms",
     version: release.version,
-    href: releaseHref(release.romSlug, release.versionDir),
+    href: releaseHref(release.romSlug, release.versionDir, release.section),
     dateISO: release.releaseDate,
     dateLabel: formatReleaseDate(release.releaseDate),
     isNew: isNewRelease(release.releaseDate, now),
     android: release.android,
-    qpr: release.qpr,
-    buildTypes: release.buildType,
+    qpr: release.section === "ported-roms" ? undefined : release.qpr,
+    buildTypes: release.section === "ported-roms" ? [] : release.buildType,
     maintainer: release.maintainer ?? rom.maintainer,
   };
 }

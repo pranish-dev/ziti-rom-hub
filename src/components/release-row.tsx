@@ -26,6 +26,7 @@ export function ReleaseRow({ item }: { item: ReleaseListItem }) {
           <span className="font-mono text-[14px] font-medium text-muted">
             {item.version}
           </span>
+          {item.isPorted && <span className="chip">Ported</span>}
           {item.isNew && <span className="badge-new">New</span>}
         </div>
         <p className="mt-1 truncate text-[13px] text-muted">

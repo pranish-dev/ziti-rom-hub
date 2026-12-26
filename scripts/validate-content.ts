@@ -12,21 +12,33 @@ import {
   getAllGuides,
   getAllKernelReleases,
   getAllKernels,
+  getAllPortedRoms,
   getAllRoms,
   getHubStats,
 } from "../src/lib/content";
 
 function main() {
   const roms = getAllRoms();
+  const portedRoms = getAllPortedRoms();
   const kernels = getAllKernels();
   const kernelReleases = getAllKernelReleases();
   const guides = getAllGuides();
   const stats = getHubStats();
   const releases = roms.reduce((sum, rom) => sum + rom.releaseCount, 0);
+  const portedReleases = portedRoms.reduce(
+    (sum, rom) => sum + rom.releaseCount,
+    0
+  );
 
   console.log("Content validation passed.");
   console.log(`  ${roms.length} ROM${roms.length === 1 ? "" : "s"}`);
   console.log(`  ${releases} release${releases === 1 ? "" : "s"}`);
+  console.log(
+    `  ${portedRoms.length} ported ROM${portedRoms.length === 1 ? "" : "s"}`
+  );
+  console.log(
+    `  ${portedReleases} ported release${portedReleases === 1 ? "" : "s"}`
+  );
   console.log(`  ${kernels.length} kernel${kernels.length === 1 ? "" : "s"}`);
   console.log(
     `  ${kernelReleases.length} kernel release${
@@ -39,7 +51,18 @@ function main() {
     const latest = rom.latest
       ? `latest ${rom.latest.version} (${rom.latest.releaseDate})`
       : "no releases";
-    console.log(`  • ${rom.slug}: ${rom.releaseCount} release${rom.releaseCount === 1 ? "" : "s"}, ${latest}`);
+    console.log(
+      `  • ${rom.slug}: ${rom.releaseCount} release${rom.releaseCount === 1 ? "" : "s"}, ${latest}`
+    );
+  }
+
+  for (const rom of portedRoms) {
+    const latest = rom.latest
+      ? `latest ${rom.latest.version} (${rom.latest.releaseDate})`
+      : "no releases";
+    console.log(
+      `  • ported/${rom.slug}: ${rom.releaseCount} release${rom.releaseCount === 1 ? "" : "s"}, ${latest}`
+    );
   }
 
   for (const kernel of kernels) {

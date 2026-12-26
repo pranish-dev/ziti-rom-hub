@@ -92,6 +92,7 @@ export const romSchema = z
     ),
     official_site: field(urlField.optional()),
     github: field(urlField.optional()),
+    ported_from: field(z.string().min(1).optional()),
     links: field(z.array(linkSchema).default([])),
     description: field(
       z

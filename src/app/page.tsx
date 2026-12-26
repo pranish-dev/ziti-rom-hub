@@ -4,7 +4,7 @@ import { ArchiveRow } from "@/components/release-row";
 import { ReleaseTimeline } from "@/components/release-timeline";
 import { LATEST_RELEASES_LIMIT, type TimelineItem } from "@/lib/timeline";
 import { SectionHead } from "@/components/section-head";
-import { getAllGuides, getAllRoms, getAllReleases, getAllKernelReleases, getHubStats } from "@/lib/content";
+import { getAllGuides, getAllPortedRoms, getAllRoms, getAllReleases, getAllKernelReleases, getHubStats } from "@/lib/content";
 import { formatReleaseDate, kernelReleaseHref, releaseHref } from "@/lib/format";
 import { site } from "@/lib/site";
 import { buildOpenGraph, buildTwitter } from "@/lib/seo";
@@ -28,6 +28,11 @@ export default function HomePage() {
     if (!b.latest) return -1;
     return b.latest.releaseDate.localeCompare(a.latest.releaseDate);
   });
+  const portedRoms = [...getAllPortedRoms()].sort((a, b) => {
+    if (!a.latest) return 1;
+    if (!b.latest) return -1;
+    return b.latest.releaseDate.localeCompare(a.latest.releaseDate);
+  });
   const guides = getAllGuides();
   const stats = getHubStats();
 
@@ -38,14 +43,23 @@ export default function HomePage() {
     ...getAllReleases().map((release) => ({
       name: release.rom.name,
       version: release.version,
-      href: releaseHref(release.romSlug, release.versionDir),
+      href: releaseHref(release.romSlug, release.versionDir, release.section),
       dateISO: release.releaseDate,
       dateLabel: formatReleaseDate(release.releaseDate),
       meta: [
+        release.section === "ported-roms" ? "Ported" : null,
         release.android,
-        release.qpr,
-        release.buildType.length > 0 ? release.buildType.join(" / ") : null,
-        release.rom.support === "official" ? "Official" : "Unofficial",
+        release.section === "ported-roms" ? null : release.qpr,
+        release.section === "ported-roms"
+          ? null
+          : release.buildType.length > 0
+            ? release.buildType.join(" / ")
+            : null,
+        release.section === "ported-roms"
+          ? null
+          : release.rom.support === "official"
+            ? "Official"
+            : "Unofficial",
       ]
         .filter(Boolean)
         .join(" • "),
@@ -90,10 +104,15 @@ export default function HomePage() {
           {/* Archive statistics — each links into the archive */}
           <nav
             aria-label="Archive statistics"
-            className="mt-8 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3 lg:grid-cols-6"
+            className="mt-8 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4"
           >
             {[
               { label: "ROMs", value: stats.romCount, href: "/ziti/roms" },
+              {
+                label: "Ported ROMs",
+                value: stats.portedRomCount,
+                href: "/ziti/ported-roms",
+              },
               { label: "Releases", value: stats.releaseCount, href: "/releases" },
               { label: "Kernels", value: stats.kernelCount, href: "/kernels" },
               {
@@ -105,6 +124,11 @@ export default function HomePage() {
                 label: "Unofficial ROMs",
                 value: roms.filter((rom) => rom.support === "unofficial").length,
                 href: "/ziti/roms?status=unofficial",
+              },
+              {
+                label: "Ported Releases",
+                value: stats.portedReleaseCount,
+                href: "/releases",
               },
               { label: "Codename", value: site.codename },
             ].map((stat) =>
@@ -201,6 +225,43 @@ export default function HomePage() {
                 />
               ))}
             </div>
+          </section>
+
+          <section aria-labelledby="ported-roms">
+            <SectionHead
+              label="Ported ROMs"
+              href="/ziti/ported-roms"
+              linkLabel="All ported ROMs"
+            />
+            {portedRoms.length > 0 ? (
+              <div>
+                {portedRoms.map((rom) => (
+                  <ArchiveRow
+                    key={rom.slug}
+                    name={rom.name}
+                    href={`/ziti/ported-roms/${rom.slug}`}
+                    description={
+                      rom.portedFrom
+                        ? `Ported from ${rom.portedFrom} — ${rom.description}`
+                        : rom.description
+                    }
+                    androidBase={rom.androidBase}
+                    latestVersion={rom.latest?.version}
+                    releaseCount={rom.releaseCount}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="border-b border-line py-6 text-[13.5px] text-muted">
+                No ported ROMs published yet.{" "}
+                <Link
+                  href="/ziti/ported-roms"
+                  className="text-accent underline decoration-accent/30 underline-offset-4 hover:decoration-accent"
+                >
+                  Visit the ported section →
+                </Link>
+              </p>
+            )}
           </section>
 
           <section aria-label="Release timeline">

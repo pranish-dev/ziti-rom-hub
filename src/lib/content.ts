@@ -20,6 +20,7 @@ import type {
   KernelWithReleases,
   Release,
   ReleaseWithRom,
+  RomSection,
   RomWithReleases,
 } from "./types";
 
@@ -34,6 +35,7 @@ import type {
 
 const CONTENT_ROOT = path.join(process.cwd(), "content");
 const ROMS_ROOT = path.join(CONTENT_ROOT, "roms");
+const PORTED_ROMS_ROOT = path.join(CONTENT_ROOT, "ported-roms");
 const KERNELS_ROOT = path.join(CONTENT_ROOT, "kernels");
 const GUIDES_ROOT = path.join(CONTENT_ROOT, "guides");
 
@@ -55,6 +57,7 @@ const BANNER_CANDIDATES = [
 
 interface HubData {
   roms: RomWithReleases[];
+  portedRoms: RomWithReleases[];
   kernels: KernelWithReleases[];
   guides: Guide[];
 }
@@ -181,12 +184,16 @@ function parseDate(iso: string): Date {
   return new Date(Date.UTC(y, m - 1, d));
 }
 
-function loadRoms(errors: string[]): RomWithReleases[] {
+function loadRomCollection(
+  section: RomSection,
+  root: string,
+  errors: string[]
+): RomWithReleases[] {
   const roms: RomWithReleases[] = [];
 
-  for (const dirName of readDirs(ROMS_ROOT)) {
-    const romMdRel = `content/roms/${dirName}/rom.md`;
-    const raw = readFileIfExists(path.join(ROMS_ROOT, dirName, "rom.md"));
+  for (const dirName of readDirs(root)) {
+    const romMdRel = `content/${section}/${dirName}/rom.md`;
+    const raw = readFileIfExists(path.join(root, dirName, "rom.md"));
     if (raw === null) {
       errors.push(
         [
@@ -222,10 +229,11 @@ function loadRoms(errors: string[]): RomWithReleases[] {
       continue;
     }
 
-    const releases = loadReleases(dirName, errors);
+    const releases = loadReleases(section, root, dirName, errors);
     releases.sort(newerRelease);
 
     roms.push({
+      section,
       name: frontmatter.name,
       slug: frontmatter.slug,
       codename: frontmatter.codename,
@@ -236,6 +244,7 @@ function loadRoms(errors: string[]): RomWithReleases[] {
       support: frontmatter.support,
       officialSite: frontmatter.official_site,
       github: frontmatter.github,
+      portedFrom: frontmatter.ported_from,
       links: frontmatter.links,
       description: frontmatter.description,
       releases,
@@ -247,13 +256,18 @@ function loadRoms(errors: string[]): RomWithReleases[] {
   return roms;
 }
 
-function loadReleases(romSlug: string, errors: string[]): Release[] {
-  const releasesRoot = path.join(ROMS_ROOT, romSlug, "releases");
+function loadReleases(
+  section: RomSection,
+  root: string,
+  romSlug: string,
+  errors: string[]
+): Release[] {
+  const releasesRoot = path.join(root, romSlug, "releases");
   const releases: Release[] = [];
 
   for (const versionDir of readDirs(releasesRoot)) {
     const releaseDir = path.join(releasesRoot, versionDir);
-    const relMdRel = `content/roms/${romSlug}/releases/${versionDir}/release.md`;
+    const relMdRel = `content/${section}/${romSlug}/releases/${versionDir}/release.md`;
 
     if (!VERSION_DIR_RE.test(versionDir)) {
       errors.push(
@@ -296,6 +310,7 @@ function loadReleases(romSlug: string, errors: string[]): Release[] {
     const banner = findBanner("roms", romSlug, versionDir, releaseDir);
 
     releases.push({
+      section,
       romSlug,
       versionDir,
       version: frontmatter.version,
@@ -556,7 +571,12 @@ function loadHub(): HubData {
   if (cache) return cache;
 
   const errors: string[] = [];
-  const roms = loadRoms(errors);
+  const roms = loadRomCollection("roms", ROMS_ROOT, errors);
+  const portedRoms = loadRomCollection(
+    "ported-roms",
+    PORTED_ROMS_ROOT,
+    errors
+  );
   const kernels = loadKernels(errors);
   const guides = loadGuides(errors);
 
@@ -568,7 +588,7 @@ function loadHub(): HubData {
     );
   }
 
-  cache = { roms, kernels, guides };
+  cache = { roms, portedRoms, kernels, guides };
   return cache;
 }
 
@@ -590,10 +610,24 @@ export function getRomOrThrow(slug: string): RomWithReleases {
   return rom;
 }
 
-/** Every release across every ROM, newest first. */
+export function getAllPortedRoms(): RomWithReleases[] {
+  return loadHub().portedRoms;
+}
+
+export function getPortedRom(slug: string): RomWithReleases | undefined {
+  return loadHub().portedRoms.find((rom) => rom.slug === slug);
+}
+
+export function getPortedRomOrThrow(slug: string): RomWithReleases {
+  const rom = getPortedRom(slug);
+  if (!rom) fail(`Ported ROM not found: ${slug}`);
+  return rom;
+}
+
+/** Every release across every ROM (standard and ported), newest first. */
 export function getAllReleases(): ReleaseWithRom[] {
   const all: ReleaseWithRom[] = [];
-  for (const rom of loadHub().roms) {
+  for (const rom of [...loadHub().roms, ...loadHub().portedRoms]) {
     for (const release of rom.releases) {
       all.push({ ...release, rom });
     }
@@ -605,20 +639,34 @@ export function getRecentReleases(count = 6): ReleaseWithRom[] {
   return getAllReleases().slice(0, count);
 }
 
-export function getReleasesForRom(slug: string): ReleaseWithRom[] {
-  return getAllReleases().filter((release) => release.romSlug === slug);
+export function getReleasesForRom(
+  slug: string,
+  section: RomSection = "roms"
+): ReleaseWithRom[] {
+  return getAllReleases().filter(
+    (release) => release.romSlug === slug && release.section === section
+  );
 }
 
 export function getRelease(
   romSlug: string,
-  versionDir: string
+  versionDir: string,
+  section: RomSection = "roms"
 ): ReleaseWithRom | undefined {
-  const rom = getRom(romSlug);
+  const rom =
+    section === "ported-roms" ? getPortedRom(romSlug) : getRom(romSlug);
   const release = rom?.releases.find(
     (candidate) => candidate.versionDir === versionDir
   );
   if (!rom || !release) return undefined;
   return { ...release, rom };
+}
+
+export function getPortedRelease(
+  romSlug: string,
+  versionDir: string
+): ReleaseWithRom | undefined {
+  return getRelease(romSlug, versionDir, "ported-roms");
 }
 
 export function getGuide(slug: string): Guide | undefined {
@@ -676,16 +724,28 @@ export function getKernelRelease(
 
 export interface HubStats {
   romCount: number;
+  portedRomCount: number;
   releaseCount: number;
+  portedReleaseCount: number;
   kernelCount: number;
   guideCount: number;
 }
 
 export function getHubStats(): HubStats {
   const hub = loadHub();
+  const standardReleases = hub.roms.reduce(
+    (sum, rom) => sum + rom.releaseCount,
+    0
+  );
+  const portedReleases = hub.portedRoms.reduce(
+    (sum, rom) => sum + rom.releaseCount,
+    0
+  );
   return {
     romCount: hub.roms.length,
-    releaseCount: hub.roms.reduce((sum, rom) => sum + rom.releaseCount, 0),
+    portedRomCount: hub.portedRoms.length,
+    releaseCount: standardReleases + portedReleases,
+    portedReleaseCount: portedReleases,
     kernelCount: hub.kernels.length,
     guideCount: hub.guides.length,
   };

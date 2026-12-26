@@ -16,6 +16,7 @@ import {
   getAllGuides,
   getAllKernelReleases,
   getAllKernels,
+  getAllPortedRoms,
   getAllRoms,
   getAllReleases,
 } from "../src/lib/content";
@@ -39,11 +40,12 @@ function toTerms(parts: Array<string | undefined>): string {
 async function main() {
   const entries: SearchEntry[] = [];
 
-  for (const rom of getAllRoms()) {
+  for (const rom of [...getAllRoms(), ...getAllPortedRoms()]) {
+    const isPorted = rom.section === "ported-roms";
     entries.push({
       kind: "ROM",
       title: rom.name,
-      subtitle: `${rom.support === "official" ? "Official" : "Unofficial"} · ${rom.device} · ${rom.androidBase} · ${rom.maintainer}`,
+      subtitle: `${isPorted ? "Ported" : rom.support === "official" ? "Official" : "Unofficial"} · ${rom.device} · ${rom.androidBase} · ${rom.maintainer}`,
       url: romHref(rom),
       terms: toTerms([
         rom.name,
@@ -53,25 +55,30 @@ async function main() {
         rom.maintainer,
         rom.androidBase,
         rom.support,
+        isPorted ? "ported port" : "standard",
+        rom.portedFrom,
         rom.description,
       ]),
     });
   }
 
   for (const release of getAllReleases()) {
+    const isPorted = release.section === "ported-roms";
     entries.push({
       kind: "Release",
       title: `${release.rom.name} ${release.version}`,
-      subtitle: `${release.android}${release.qpr ? ` · ${release.qpr}` : ""} · ${formatReleaseDate(release.releaseDate)}`,
-      url: releaseHref(release.romSlug, release.versionDir),
+      subtitle: `${isPorted ? "Ported · " : ""}${release.android}${!isPorted && release.qpr ? ` · ${release.qpr}` : ""} · ${formatReleaseDate(release.releaseDate)}`,
+      url: releaseHref(release.romSlug, release.versionDir, release.section),
       terms: toTerms([
         release.rom.name,
         release.rom.codename,
         release.rom.support,
+        isPorted ? "ported port" : "standard",
+        release.rom.portedFrom,
         release.version,
         release.android,
-        release.qpr,
-        ...release.buildType,
+        isPorted ? undefined : release.qpr,
+        ...(isPorted ? [] : release.buildType),
         release.maintainer ?? release.rom.maintainer,
         release.releaseDate,
         release.bodyExcerpt,

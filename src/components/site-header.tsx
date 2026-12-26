@@ -8,6 +8,7 @@ import { GlobalSearch } from "@/components/global-search";
 
 const NAV_ITEMS = [
   { href: "/ziti/roms", label: "ROMs" },
+  { href: "/ziti/ported-roms", label: "Ported ROMs" },
   { href: "/kernels", label: "Kernels" },
   { href: "/releases", label: "Releases" },
   { href: "/guides", label: "Guides" },
@@ -16,9 +17,6 @@ const NAV_ITEMS = [
 ];
 
 function isActive(pathname: string, href: string): boolean {
-  if (href === "/ziti/roms") {
-    return pathname.startsWith("/ziti");
-  }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

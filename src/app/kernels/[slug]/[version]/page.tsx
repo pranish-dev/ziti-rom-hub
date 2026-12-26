@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { MarkdownBody } from "@/components/markdown-body";
 import { MetaList, MetaRow, SectionHead } from "@/components/section-head";
 import { ScreenshotGallery } from "@/components/screenshot-gallery";
-import { getAllKernelReleases, getAllRoms, getKernelRelease } from "@/lib/content";
+import { getAllKernelReleases, getAllPortedRoms, getAllRoms, getKernelRelease } from "@/lib/content";
 import {
   downloadHostLabel,
   formatReleaseDate,
@@ -72,7 +72,7 @@ export default async function KernelReleasePage({
     : null;
 
   // Link supported ROM names to their archive pages where they match a ROM.
-  const roms = getAllRoms();
+  const roms = [...getAllRoms(), ...getAllPortedRoms()];
   const supportedROMs = release.supportedROMs.map((name) => {
     const match = roms.find(
       (rom) => rom.name.toLowerCase() === name.toLowerCase()

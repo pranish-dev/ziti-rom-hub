@@ -10,7 +10,11 @@ export interface RomLink {
   url: string;
 }
 
+export type RomSection = "roms" | "ported-roms";
+
 export interface Rom {
+  /** Which archive section the ROM belongs to (standard or ported). */
+  section: RomSection;
   /** Display name, e.g. "LunarisAOSP". */
   name: string;
   /** URL segment, matches the content directory name. */
@@ -27,6 +31,8 @@ export interface Rom {
   support: "official" | "unofficial";
   officialSite?: string;
   github?: string;
+  /** Free-form note describing the source device/ROM for ported releases. */
+  portedFrom?: string;
   links: RomLink[];
   description: string;
 }
@@ -45,6 +51,8 @@ export interface Requirements {
 }
 
 export interface Release {
+  /** Which archive section the parent ROM belongs to. */
+  section: RomSection;
   /** ROM slug this release belongs to (matches directory). */
   romSlug: string;
   /** Directory name of the release, used in URLs. */
@@ -176,6 +184,9 @@ export interface RomWithReleases extends Rom {
 export interface ReleaseListItem {
   romName: string;
   romSlug: string;
+  section: RomSection;
+  /** True when the release belongs to the ported ROMs section. */
+  isPorted: boolean;
   version: string;
   href: string;
   dateISO: string;

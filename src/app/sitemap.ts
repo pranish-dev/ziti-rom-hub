@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import {
   getAllGuides,
+  getAllPortedRoms,
   getAllKernelReleases,
   getAllKernels,
   getAllRoms,
@@ -21,6 +22,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const staticRoutes: MetadataRoute.Sitemap = [
     "",
+    "/ziti/roms",
+    "/ziti/ported-roms",
     "/releases",
     "/guides",
     "/warnings",
@@ -40,8 +43,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
+  const portedRoms: MetadataRoute.Sitemap = getAllPortedRoms().map((rom) => ({
+    url: `${site.url}${romHref(rom)}`,
+    lastModified: rom.latest
+      ? new Date(`${rom.latest.releaseDate}T00:00:00Z`)
+      : now,
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
+
   const releases: MetadataRoute.Sitemap = getAllReleases().map((release) => ({
-    url: `${site.url}${releaseHref(release.romSlug, release.versionDir)}`,
+    url: `${site.url}${releaseHref(
+      release.romSlug,
+      release.versionDir,
+      release.section
+    )}`,
     lastModified: new Date(`${release.releaseDate}T00:00:00Z`),
     changeFrequency: "monthly",
     priority: 0.6,
@@ -72,5 +88,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.5,
   }));
 
-  return [...staticRoutes, ...roms, ...releases, ...kernels, ...kernelReleases, ...guides];
+  return [
+    ...staticRoutes,
+    ...roms,
+    ...portedRoms,
+    ...releases,
+    ...kernels,
+    ...kernelReleases,
+    ...guides,
+  ];
 }
