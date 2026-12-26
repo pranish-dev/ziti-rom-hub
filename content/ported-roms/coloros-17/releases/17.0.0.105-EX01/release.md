@@ -1,6 +1,6 @@
 ---
 version: "CPH2569_17.0.0.105(EX01)"
-release_date: "2026-12-26"
+release_date: "2026-12-06"
 android: "Android 17"
 build: "normal"
 maintainer: penicahe
